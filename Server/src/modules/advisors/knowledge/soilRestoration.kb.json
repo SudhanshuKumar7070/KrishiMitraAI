@@ -1,0 +1,113 @@
+{
+  "knowledgeBaseVersion": "kb-soil-restoration-v1.0",
+  "practices": [
+    {
+      "practiceId": "cover-cropping",
+      "practiceName": "Legume and Mixed Cover Cropping",
+      "category": "biological_cover",
+      "applicabilityStatus": "recommended",
+      "targetConditions": [
+        "high_bare_soil_exposure",
+        "low_vegetation_cover",
+        "repeated_cereal_cropping"
+      ],
+      "documentedBenefits": [
+        "Protects bare soil surface from raindrop impact and wind erosion",
+        "Adds organic biomass to surface residues",
+        "Leguminous cover crops can contribute biological nitrogen fixation when properly nodulated"
+      ],
+      "limitationsAndRisks": [
+        "Requires adequate establishment moisture; can compete for soil moisture in arid seasons if terminated late",
+        "Does not substitute for laboratory soil testing to diagnose specific mineral deficiencies"
+      ],
+      "prerequisites": [
+        "Confirm seasonal moisture availability or irrigation for establishment",
+        "Plan timely termination before main crop planting"
+      ],
+      "sourceReferences": [
+        "FAO (2017) Soil Organic Carbon: the hidden potential",
+        "ICAR Conservation Agriculture Guidelines for Rainfed and Irrigated Agro-ecosystems"
+      ]
+    },
+    {
+      "practiceId": "organic-mulching",
+      "practiceName": "Crop Residue Retention and Organic Mulching",
+      "category": "surface_protection",
+      "applicabilityStatus": "recommended",
+      "targetConditions": [
+        "high_surface_temperature",
+        "low_surface_moisture",
+        "high_bare_soil_exposure"
+      ],
+      "documentedBenefits": [
+        "Reduces soil surface evaporation and moderates daytime surface temperature extremes",
+        "Protects soil aggregates from crusting and runoff"
+      ],
+      "limitationsAndRisks": [
+        "Excessively thick wet mulch can harbor slugs or fungal pathogens in humid conditions",
+        "Availability of non-diseased crop residue may be limited"
+      ],
+      "prerequisites": [
+        "Use disease-free crop residues or composted organic mulch",
+        "Avoid piling mulch directly against young crop stems"
+      ],
+      "sourceReferences": [
+        "FAO (2015) Status of the World's Soil Resources",
+        "USDA NRCS Conservation Practice Standard: Mulching (Code 484)"
+      ]
+    },
+    {
+      "practiceId": "contour-bunding-vegetative-strips",
+      "practiceName": "Contour Farming and Vegetative Filter Strips",
+      "category": "erosion_control",
+      "applicabilityStatus": "conditionally_recommended",
+      "targetConditions": [
+        "moderate_or_steep_slope",
+        "high_bare_soil_exposure"
+      ],
+      "documentedBenefits": [
+        "Slows surface runoff velocity on sloping land and reduces topsoil loss",
+        "Improves rainwater infiltration along contour lines"
+      ],
+      "limitationsAndRisks": [
+        "Effectiveness depends on accurate contour alignment and local rainfall intensity",
+        "Requires physical layout verification on the field beyond DEM slope estimates"
+      ],
+      "prerequisites": [
+        "Verify field slope gradient and drainage outlets on-site before earthwork",
+        "Select locally adapted perennial grasses or hedgerow species"
+      ],
+      "sourceReferences": [
+        "ICAR-IISWC Soil and Water Conservation Engineering Manual",
+        "USDA NRCS Conservation Practice Standard: Contour Farming (Code 330)"
+      ]
+    },
+    {
+      "practiceId": "reduced-tillage",
+      "practiceName": "Conservation / Reduced Tillage",
+      "category": "soil_structure",
+      "applicabilityStatus": "conditionally_recommended",
+      "targetConditions": [
+        "high_bare_soil_exposure",
+        "soil_structure_concern",
+        "low_surface_moisture"
+      ],
+      "documentedBenefits": [
+        "Minimizes mechanical disturbance of soil aggregates and preserves surface residue cover",
+        "Helps reduce moisture loss from frequent soil inversion"
+      ],
+      "limitationsAndRisks": [
+        "May require adjusted weed management and seeding equipment",
+        "In poorly drained or compacted soils, site-specific assessment is needed before adoption"
+      ],
+      "prerequisites": [
+        "Assess weed pressure and surface compaction on-site",
+        "Ensure planter/seeder compatibility with surface residues"
+      ],
+      "sourceReferences": [
+        "FAO Conservation Agriculture Principles",
+        "CIMMYT / ICAR-CSISA Conservation Agriculture Technical Bulletin"
+      ]
+    }
+  ]
+}

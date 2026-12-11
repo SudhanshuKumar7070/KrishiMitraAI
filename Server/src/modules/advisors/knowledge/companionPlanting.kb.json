@@ -1,0 +1,142 @@
+{
+  "knowledgeBaseVersion": "kb-companion-v1.0",
+  "relationships": [
+    {
+      "id": "kb-maize-cowpea-01",
+      "primaryCrop": "Maize",
+      "companionCrop": "Cowpea",
+      "cropFamilies": {
+        "primary": "Poaceae",
+        "companion": "Fabaceae"
+      },
+      "compatibilityStatus": "compatible",
+      "documentedBenefits": [
+        "Cowpea fixes atmospheric nitrogen via root nodules, supporting intercropped cereal systems.",
+        "Prostrate cowpea canopy provides ground cover that helps suppress weeds and reduce surface evaporation."
+      ],
+      "potentialRisks": [
+        "Excessive shading by dense maize stands can reduce cowpea pod yield if row spacing is too narrow."
+      ],
+      "growingConditionConsiderations": {
+        "moistureSensitivity": "moderate",
+        "spacingNote": "Maintain alternating strips or wide-row spacing to preserve light penetration for cowpea."
+      },
+      "sourceReferences": [
+        "FAO Intercropping Systems Technical Manual (Cereal-Legume Associations)",
+        "ICAR All India Coordinated Research Project on Maize Intercropping"
+      ]
+    },
+    {
+      "id": "kb-maize-pigeonpea-02",
+      "primaryCrop": "Maize",
+      "companionCrop": "Pigeon Pea",
+      "cropFamilies": {
+        "primary": "Poaceae",
+        "companion": "Fabaceae"
+      },
+      "compatibilityStatus": "compatible",
+      "documentedBenefits": [
+        "Temporal complementarity: maize matures earlier while pigeon pea develops its deep root system later.",
+        "Deep-rooted pigeon pea improves subsoil aeration and contributes organic residue."
+      ],
+      "potentialRisks": [
+        "Requires staggered harvest planning because pigeon pea remains in the field after maize harvest."
+      ],
+      "growingConditionConsiderations": {
+        "moistureSensitivity": "low",
+        "spacingNote": "Suitable for rainfed or limited-moisture plots when planted in paired rows."
+      },
+      "sourceReferences": [
+        "ICRISAT Cereal-Pigeonpea Intercropping Guidelines"
+      ]
+    },
+    {
+      "id": "kb-tomato-marigold-03",
+      "primaryCrop": "Tomato",
+      "companionCrop": "Marigold",
+      "cropFamilies": {
+        "primary": "Solanaceae",
+        "companion": "Asteraceae"
+      },
+      "compatibilityStatus": "compatible",
+      "documentedBenefits": [
+        "French marigold (Tagetes patula) root exudates are documented to suppress root-knot nematodes (Meloidogyne spp.) in adjacent solanaceous crops."
+      ],
+      "potentialRisks": [
+        "Dense marigold borders can compete for topsoil moisture under drought stress."
+      ],
+      "growingConditionConsiderations": {
+        "moistureSensitivity": "moderate",
+        "spacingNote": "Plant as border rows or alternating strips without crowding tomato stems."
+      },
+      "sourceReferences": [
+        "USDA / ATTRA Companion Planting & Botanical Pest Management Guide"
+      ]
+    },
+    {
+      "id": "kb-tomato-fennel-04",
+      "primaryCrop": "Tomato",
+      "companionCrop": "Fennel",
+      "cropFamilies": {
+        "primary": "Solanaceae",
+        "companion": "Apiaceae"
+      },
+      "compatibilityStatus": "incompatible",
+      "documentedBenefits": [],
+      "potentialRisks": [
+        "Fennel exhibits allelopathic root exudates and strong resource competition documented to inhibit tomato growth."
+      ],
+      "growingConditionConsiderations": {
+        "moistureSensitivity": "high",
+        "spacingNote": "Keep fennel in separate beds away from solanaceous crops."
+      },
+      "sourceReferences": [
+        "USDA / ATTRA Companion Planting & Botanical Pest Management Guide"
+      ]
+    },
+    {
+      "id": "kb-onion-beans-05",
+      "primaryCrop": "Onion",
+      "companionCrop": "Beans",
+      "cropFamilies": {
+        "primary": "Amaryllidaceae",
+        "companion": "Fabaceae"
+      },
+      "compatibilityStatus": "incompatible",
+      "documentedBenefits": [],
+      "potentialRisks": [
+        "Allium root exudates are documented to inhibit Rhizobium nodulation and growth in common beans."
+      ],
+      "growingConditionConsiderations": {
+        "moistureSensitivity": "moderate",
+        "spacingNote": "Avoid intercropping Allium species directly with Phaseolus beans."
+      },
+      "sourceReferences": [
+        "Cornell University Cooperative Extension Companion Planting Reference"
+      ]
+    },
+    {
+      "id": "kb-sorghum-cowpea-06",
+      "primaryCrop": "Sorghum",
+      "companionCrop": "Cowpea",
+      "cropFamilies": {
+        "primary": "Poaceae",
+        "companion": "Fabaceae"
+      },
+      "compatibilityStatus": "conditionally_compatible",
+      "documentedBenefits": [
+        "Improves land equivalent ratio in semi-arid cropping systems and provides ground cover."
+      ],
+      "potentialRisks": [
+        "Climbing cowpea cultivars can lodge sorghum stalks; bush or semi-erect cowpea varieties are preferred."
+      ],
+      "growingConditionConsiderations": {
+        "moistureSensitivity": "low",
+        "spacingNote": "Use semi-erect cowpea cultivars in 2:1 or 2:2 row ratios."
+      },
+      "sourceReferences": [
+        "ICRISAT Semi-Arid Tropics Intercropping Compendium"
+      ]
+    }
+  ]
+}

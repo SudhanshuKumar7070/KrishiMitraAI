@@ -1,0 +1,249 @@
+{
+  "knowledgeBaseVersion": "kb-crop-rotation-v1.0",
+  "crops": [
+    {
+      "cropName": "Maize",
+      "cropFamily": "Poaceae",
+      "suitableSeasons": ["Kharif", "Rabi (irrigated)", "Spring"],
+      "soilConsiderations": "Prefers well-drained loamy soils; high nitrogen demand.",
+      "waterConsiderations": "Sensitive to waterlogging and severe moisture stress at flowering.",
+      "sourceReferences": [
+        "ICAR Handbook of Agriculture — Maize Cropping Systems",
+        "FAO Crop Diversification & Rotation Guidelines"
+      ]
+    },
+    {
+      "cropName": "Chickpea",
+      "cropFamily": "Fabaceae",
+      "suitableSeasons": ["Rabi"],
+      "soilConsiderations": "Adapts to light-to-medium textured soils; fixes atmospheric nitrogen via Rhizobium.",
+      "waterConsiderations": "Tolerates residual soil moisture well; sensitive to excess standing water.",
+      "sourceReferences": [
+        "ICRISAT Chickpea Agronomy & Cereal-Legume Rotation Guide",
+        "ICAR Pulse Rotation Compendium"
+      ]
+    },
+    {
+      "cropName": "Cowpea",
+      "cropFamily": "Fabaceae",
+      "suitableSeasons": ["Kharif", "Summer"],
+      "soilConsiderations": "Fixes atmospheric nitrogen and provides rapid ground cover.",
+      "waterConsiderations": "Relatively drought-tolerant once established.",
+      "sourceReferences": [
+        "FAO Cereal-Legume Rotation Systems Manual",
+        "ICAR Arid & Semi-Arid Legume Systems"
+      ]
+    },
+    {
+      "cropName": "Rice",
+      "cropFamily": "Poaceae",
+      "suitableSeasons": ["Kharif"],
+      "soilConsiderations": "Typically cultivated in fine-textured soils with high water retention.",
+      "waterConsiderations": "High water requirement; post-rice residual moisture suits winter pulses.",
+      "sourceReferences": [
+        "ICAR Rice-Based Cropping Systems Manual"
+      ]
+    },
+    {
+      "cropName": "Tomato",
+      "cropFamily": "Solanaceae",
+      "suitableSeasons": ["Rabi", "Kharif", "Spring"],
+      "soilConsiderations": "Requires well-drained fertile loam; susceptible to soil-borne wilt and nematodes under continuous cropping.",
+      "waterConsiderations": "Requires consistent moisture without waterlogging.",
+      "sourceReferences": [
+        "USDA / SARE Crop Rotation on Organic Farms",
+        "Cornell Cooperative Extension Vegetable Rotation Guide"
+      ]
+    },
+    {
+      "cropName": "Sorghum",
+      "cropFamily": "Poaceae",
+      "suitableSeasons": ["Kharif", "Rabi"],
+      "soilConsiderations": "Tolerates a wide range of soils; deep fibrous roots.",
+      "waterConsiderations": "Drought-tolerant cereal suitable for semi-arid conditions.",
+      "sourceReferences": [
+        "ICRISAT Sorghum-Based Cropping Systems"
+      ]
+    },
+    {
+      "cropName": "Groundnut",
+      "cropFamily": "Fabaceae",
+      "suitableSeasons": ["Kharif", "Summer"],
+      "soilConsiderations": "Requires friable, well-drained sandy loam for pod development.",
+      "waterConsiderations": "Moderate moisture needed during pegging and pod filling.",
+      "sourceReferences": [
+        "ICRISAT Groundnut Rotation & Soil Management Guide"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "kb-rot-maize-chickpea-01",
+      "previousCrop": "Maize",
+      "previousCropFamily": "Poaceae",
+      "recommendedNextCrop": "Chickpea",
+      "recommendedCropFamily": "Fabaceae",
+      "compatibilityStatus": "recommended",
+      "suitableSeasons": ["Rabi"],
+      "isDifferentFamily": true,
+      "explanation": "Rotating from Poaceae (Maize) to Fabaceae (Chickpea) breaks cereal pest/disease cycles and utilizes residual soil moisture while adding biological nitrogen fixation.",
+      "benefits": [
+        "Breaks continuous cereal (Poaceae) host cycles.",
+        "Chickpea biological nitrogen fixation helps replenish nitrogen depleted by maize."
+      ],
+      "risks": [
+        "Poor drainage or heavy late-season rain can increase Ascochyta blight or root rot risk in chickpea."
+      ],
+      "soilConsiderations": "Well-suited when surface drainage is adequate.",
+      "waterConsiderations": "Performs well on residual soil moisture following Kharif maize.",
+      "plantingConsiderations": "Incorporate or clear heavy maize stover to ensure uniform seedbed contact.",
+      "sourceReferences": [
+        "ICRISAT Chickpea Agronomy & Cereal-Legume Rotation Guide",
+        "ICAR Maize-Pulse Cropping Systems Bulletin"
+      ]
+    },
+    {
+      "id": "kb-rot-maize-cowpea-02",
+      "previousCrop": "Maize",
+      "previousCropFamily": "Poaceae",
+      "recommendedNextCrop": "Cowpea",
+      "recommendedCropFamily": "Fabaceae",
+      "compatibilityStatus": "recommended",
+      "suitableSeasons": ["Kharif", "Summer"],
+      "isDifferentFamily": true,
+      "explanation": "Rotating Maize with Cowpea shifts from a high-nitrogen cereal to a drought-tolerant legume that provides rapid ground cover.",
+      "benefits": [
+        "Breaks Poaceae pest and weed cycles.",
+        "Cowpea ground cover helps protect bare soil surface."
+      ],
+      "risks": [
+        "Excessive soil moisture or waterlogging can reduce cowpea nodulation."
+      ],
+      "soilConsiderations": "Tolerates moderate-to-low topsoil moisture.",
+      "waterConsiderations": "Suitable when modelled moisture indicators are low-to-moderate.",
+      "plantingConsiderations": "Select short-duration bush varieties when fitting into summer windows.",
+      "sourceReferences": [
+        "FAO Cereal-Legume Rotation Systems Manual"
+      ]
+    },
+    {
+      "id": "kb-rot-maize-maize-03",
+      "previousCrop": "Maize",
+      "previousCropFamily": "Poaceae",
+      "recommendedNextCrop": "Maize",
+      "recommendedCropFamily": "Poaceae",
+      "compatibilityStatus": "not_recommended",
+      "suitableSeasons": ["Kharif", "Rabi (irrigated)"],
+      "isDifferentFamily": false,
+      "explanation": "Continuous Maize-after-Maize keeps the field in the same Poaceae family, increasing residue-borne pathogen carryover and soil nutrient drawdown.",
+      "benefits": [],
+      "risks": [
+        "Increases carryover of cereal stem borers and residue-borne foliar/stalk diseases.",
+        "Repeated high nitrogen demand without legume break."
+      ],
+      "soilConsiderations": "Avoid repeating Poaceae without an intervening legume or cover crop.",
+      "waterConsiderations": "High cumulative water demand across consecutive cereal cycles.",
+      "plantingConsiderations": "Prefer rotating to Fabaceae (e.g., Chickpea or Cowpea) before returning to Maize.",
+      "sourceReferences": [
+        "ICAR Handbook of Agriculture — Maize Cropping Systems",
+        "FAO Crop Diversification & Rotation Guidelines"
+      ]
+    },
+    {
+      "id": "kb-rot-rice-chickpea-04",
+      "previousCrop": "Rice",
+      "previousCropFamily": "Poaceae",
+      "recommendedNextCrop": "Chickpea",
+      "recommendedCropFamily": "Fabaceae",
+      "compatibilityStatus": "recommended",
+      "suitableSeasons": ["Rabi"],
+      "isDifferentFamily": true,
+      "explanation": "Rice-Chickpea is a well-established cereal-legume sequence that utilizes post-monsoon residual moisture and transitions out of Poaceae.",
+      "benefits": [
+        "Utilizes residual moisture in rice fallows.",
+        "Breaks flooded-cereal weed and pest cycles."
+      ],
+      "risks": [
+        "Compacted puddled rice soils may restrict chickpea root penetration if tillage/drainage is not managed."
+      ],
+      "soilConsiderations": "Ensure surface drainage to prevent waterlogging in heavy rice soils.",
+      "waterConsiderations": "Adapted to residual moisture with minimal supplemental irrigation.",
+      "plantingConsiderations": "Timely sowing after rice harvest improves stand establishment.",
+      "sourceReferences": [
+        "ICAR Rice-Fallow Pulse Intensification Guidelines",
+        "ICRISAT Rice-Chickpea System Notes"
+      ]
+    },
+    {
+      "id": "kb-rot-tomato-cowpea-05",
+      "previousCrop": "Tomato",
+      "previousCropFamily": "Solanaceae",
+      "recommendedNextCrop": "Cowpea",
+      "recommendedCropFamily": "Fabaceae",
+      "compatibilityStatus": "recommended",
+      "suitableSeasons": ["Kharif", "Summer"],
+      "isDifferentFamily": true,
+      "explanation": "Rotating out of Solanaceae (Tomato) into Fabaceae (Cowpea) reduces host pressure for solanaceous wilts and root-knot nematodes.",
+      "benefits": [
+        "Breaks Solanaceae soil-borne disease and nematode host cycles.",
+        "Adds organic residue and biological nitrogen fixation."
+      ],
+      "risks": [
+        "Root-knot nematode suppression depends on selecting resistant cowpea cultivars."
+      ],
+      "soilConsiderations": "Supports soil cover recovery after intensive vegetable cultivation.",
+      "waterConsiderations": "Lower water demand than tomato.",
+      "plantingConsiderations": "Remove diseased tomato crop residues before sowing.",
+      "sourceReferences": [
+        "USDA / SARE Crop Rotation on Organic Farms",
+        "Cornell Cooperative Extension Vegetable Rotation Guide"
+      ]
+    },
+    {
+      "id": "kb-rot-tomato-tomato-06",
+      "previousCrop": "Tomato",
+      "previousCropFamily": "Solanaceae",
+      "recommendedNextCrop": "Tomato",
+      "recommendedCropFamily": "Solanaceae",
+      "compatibilityStatus": "not_recommended",
+      "suitableSeasons": ["Rabi", "Spring"],
+      "isDifferentFamily": false,
+      "explanation": "Repeating Solanaceae (Tomato after Tomato) sustains soil-borne pathogens such as Fusarium/Verticillium wilt and root-knot nematodes.",
+      "benefits": [],
+      "risks": [
+        "High risk of soil-borne wilt, early blight residue carryover, and nematode buildup."
+      ],
+      "soilConsiderations": "Rotate away from Solanaceae for at least 2–3 seasons where feasible.",
+      "waterConsiderations": "Sustained high irrigation demand.",
+      "plantingConsiderations": "Select a non-Solanaceae break crop such as Cowpea.",
+      "sourceReferences": [
+        "USDA / SARE Crop Rotation on Organic Farms",
+        "Cornell Cooperative Extension Vegetable Rotation Guide"
+      ]
+    },
+    {
+      "id": "kb-rot-sorghum-groundnut-07",
+      "previousCrop": "Sorghum",
+      "previousCropFamily": "Poaceae",
+      "recommendedNextCrop": "Groundnut",
+      "recommendedCropFamily": "Fabaceae",
+      "compatibilityStatus": "conditionally_recommended",
+      "suitableSeasons": ["Kharif", "Summer"],
+      "isDifferentFamily": true,
+      "explanation": "Sorghum (Poaceae) followed by Groundnut (Fabaceae) alternates root architectures and breaks cereal-specific pest cycles, conditioned on friable, well-drained soil.",
+      "benefits": [
+        "Alternates deep fibrous cereal roots with legume taproots.",
+        "Legume residue benefits subsequent cereal crops."
+      ],
+      "risks": [
+        "Heavy clay or waterlogged soils impede groundnut pegging and pod harvesting."
+      ],
+      "soilConsiderations": "Requires well-drained, non-crusting topsoil.",
+      "waterConsiderations": "Moderate moisture required during pegging/pod development.",
+      "plantingConsiderations": "Verify soil texture and drainage in the field before planting.",
+      "sourceReferences": [
+        "ICRISAT Sorghum-Groundnut Rotation Studies"
+      ]
+    }
+  ]
+}

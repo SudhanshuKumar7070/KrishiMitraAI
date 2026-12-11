@@ -1,0 +1,37 @@
+{
+  "name": "krishimitra-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Krishimitra AI Node.js/Express Backend (Model 1: Farm Baseline)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "worker": "node src/worker.js",
+    "dev:worker": "nodemon src/worker.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --forceExit"
+  },
+  "dependencies": {
+    "@turf/area": "^7.2.0",
+    "@turf/helpers": "^7.2.0",
+    "@turf/kinks": "^7.2.0",
+    "@turf/length": "^7.2.0",
+    "bullmq": "^6.7.13",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "ioredis": "^6.1.1",
+    "mongoose": "^8.9.5",
+    "pino": "^9.6.0",
+    "pino-http": "^10.4.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  }
+}
