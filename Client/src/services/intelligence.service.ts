@@ -8,6 +8,10 @@ export interface IntelligenceMetric {
   spatialResolution?: string | null;
   observedAt?: string;
   interpretationNote?: string;
+  metadata?: {
+    status?: string;
+    [key: string]: unknown;
+  };
 }
 
 export interface FarmIntelligenceSnapshot {

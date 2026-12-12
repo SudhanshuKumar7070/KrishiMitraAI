@@ -55,8 +55,13 @@ function formatProviderLine(label: string, outcome?: ProviderOutcome) {
   return `${label}: ${outcome.status}${msg}`;
 }
 
-export function formatSnapshotMetric(metric?: { value?: number | null } | null): string {
+export function formatSnapshotMetric(metric?: { value?: number | null; metadata?: { status?: string } } | null): string {
   if (!metric || typeof metric.value !== 'number' || Number.isNaN(metric.value)) {
+    const rawStatus = metric?.metadata?.status;
+    if (rawStatus === 'insufficient_coverage') return 'Insufficient Coverage';
+    if (rawStatus === 'insufficient_resolution') return 'Insufficient Resolution';
+    if (rawStatus === 'provider_failed') return 'Provider Failed';
+    if (rawStatus === 'processing_failed') return 'Processing Failed';
     return 'Unavailable';
   }
   return String(metric.value);

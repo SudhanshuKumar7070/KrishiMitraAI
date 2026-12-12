@@ -5,7 +5,8 @@ export const baselinesService = {
   async createBaselineJob(farmId: string, boundaryId?: string): Promise<FarmBaseline> {
     const res = await apiClient.post<{ success: boolean; data: FarmBaseline }>(
       `/farms/${farmId}/baseline-jobs`,
-      boundaryId ? { boundaryId } : {}
+      boundaryId ? { boundaryId } : {},
+      { timeout: 30000 }
     );
     return res.data.data;
   },

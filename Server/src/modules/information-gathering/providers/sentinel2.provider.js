@@ -178,8 +178,14 @@ export class Sentinel2Provider {
                 ],
               },
               output: {
-                resx: 10,
-                resy: 10,
+                resx: Number(
+                  (
+                    10 /
+                    (111320 *
+                      Math.max(Math.cos((((bbox[1] + bbox[3]) / 2) * Math.PI) / 180), 0.1))
+                  ).toFixed(8)
+                ),
+                resy: Number((10 / 110574).toFixed(8)),
                 responses: [{ identifier: 'default', format: { type: 'image/tiff' } }],
               },
               evalscript: SENTINEL2_EVALSCRIPT,

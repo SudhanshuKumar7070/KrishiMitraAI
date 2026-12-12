@@ -17,9 +17,30 @@ STRICT SCIENTIFIC & EVIDENCE RULES:
 10. Output MUST be valid JSON matching the exact requested schema, with no markdown fences or extra commentary outside JSON.`;
 
 export function buildSoilHealthUserPrompt(contextPayload) {
+  const snapshot = contextPayload?.snapshot || {};
+  const availableMetricPaths = [];
+  const unavailableMetricPaths = [];
+
+  for (const [groupName, groupObj] of [
+    ['soilMetrics', snapshot.soilMetrics],
+    ['vegetationMetrics', snapshot.vegetationMetrics],
+    ['terrainMetrics', snapshot.terrainMetrics],
+  ]) {
+    if (!groupObj || typeof groupObj !== 'object') continue;
+    for (const [key, metric] of Object.entries(groupObj)) {
+      if (metric && typeof metric === 'object' && metric.value !== null && metric.value !== undefined) {
+        availableMetricPaths.push(`${groupName}.${key}`);
+      } else {
+        unavailableMetricPaths.push(`${groupName}.${key}`);
+      }
+    }
+  }
+
   return JSON.stringify(
     {
       task: 'Evaluate the supplied Shared Farm Intelligence snapshot and produce a structured Soil Health Assessment.',
+      availableMetricPaths,
+      unavailableMetricPaths,
       requiredOutputFormat: {
         assessmentStatus: 'sufficient_evidence | limited_evidence | insufficient_data | indicators_requiring_attention',
         summary: 'Concise evidence-grounded summary of soil and vegetation conditions.',

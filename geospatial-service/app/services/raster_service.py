@@ -4,6 +4,7 @@ import tempfile
 from typing import Any, Dict, Optional
 import numpy as np
 import rasterio
+from rasterio.features import geometry_mask
 from rasterio.mask import mask as rasterio_mask
 from shapely.geometry import mapping
 from app.core.exceptions import InvalidGeometryError
@@ -159,6 +160,14 @@ def analyze_sentinel2_raster_dataset(
         },
         "totalPixelCount": total_pixels,
         "validPixelRatio": ndvi_stats["validPixelRatio"],
+        "diagnostics": {
+            "rasterDimensions": {"width": int(dataset.width), "height": int(dataset.height)},
+            "bandCount": int(dataset.count),
+            "totalPixels": total_pixels,
+            "validPixelsAfterMasking": ndvi_stats["validPixelCount"],
+            "validCoveragePercentage": round(ndvi_stats["validPixelRatio"] * 100.0, 2),
+            "status": ndvi_stats["status"],
+        },
     }
 
 
@@ -177,11 +186,11 @@ def analyze_dem_raster_dataset(
         raise InvalidGeometryError("DEM raster is missing CRS metadata", code="MISSING_RASTER_CRS")
 
     if dataset.crs.to_epsg() != 4326:
-        projected_poly = project_polygon_to_crs(polygon, dataset.crs.to_string())
-        mask_geom = [mapping(projected_poly)]
+        target_poly = project_polygon_to_crs(polygon, dataset.crs.to_string())
     else:
-        mask_geom = [mapping(polygon)]
+        target_poly = polygon
 
+    mask_geom = [mapping(target_poly)]
     clipped, _ = rasterio_mask(dataset, mask_geom, crop=True, filled=False)
     band = clipped[0]
     elev = np.ma.filled(band.astype(np.float64), np.nan)
@@ -203,14 +212,32 @@ def analyze_dem_raster_dataset(
         dx_m = abs(res_x)
         dy_m = abs(res_y)
 
-    if elev.shape[0] >= 2 and elev.shape[1] >= 2 and elev_stats["status"] == "ok":
-        dz_dy, dz_dx = np.gradient(np.where(valid, elev, np.nan), dy_m, dx_m)
+    # Read a buffered DEM window so boundary pixels have valid neighbors for np.gradient,
+    # then mask the resulting slope back to the exact farm polygon (excluding buffer pixels).
+    buffer_dist = max(abs(res_x), abs(res_y)) * 1.5
+    buffered_poly = target_poly.buffer(buffer_dist)
+    buf_clipped, buf_transform = rasterio_mask(dataset, [mapping(buffered_poly)], crop=True, filled=False)
+    buf_band = buf_clipped[0]
+    buf_elev = np.ma.filled(buf_band.astype(np.float64), np.nan)
+    buf_valid = (~np.ma.getmaskarray(buf_band)) & np.isfinite(buf_elev)
+    if dataset.nodata is not None:
+        buf_valid = buf_valid & (buf_elev != float(dataset.nodata))
+
+    if buf_elev.shape[0] >= 2 and buf_elev.shape[1] >= 2 and elev_stats["status"] == "ok":
+        dz_dy, dz_dx = np.gradient(np.where(buf_valid, buf_elev, np.nan), dy_m, dx_m)
         slope_deg = np.degrees(np.arctan(np.hypot(dz_dx, dz_dy)))
-        slope_valid = valid & np.isfinite(slope_deg)
-        slope_stats = _compute_zonal_stats(slope_deg, slope_valid, total_pixels, min_valid_ratio)
+        in_farm_mask = geometry_mask(
+            [mapping(target_poly)],
+            out_shape=buf_elev.shape,
+            transform=buf_transform,
+            invert=True,
+        )
+        slope_valid = in_farm_mask & buf_valid & np.isfinite(slope_deg)
+        in_farm_total = int(np.count_nonzero(in_farm_mask)) or total_pixels
+        slope_stats = _compute_zonal_stats(slope_deg, slope_valid, in_farm_total, min_valid_ratio)
 
         aspect_rad = np.arctan2(-dz_dx, dz_dy)
-        aspect_valid = valid & np.isfinite(aspect_rad) & (np.hypot(dz_dx, dz_dy) > 1e-6)
+        aspect_valid = slope_valid & np.isfinite(aspect_rad) & (np.hypot(dz_dx, dz_dy) > 1e-6)
         if np.count_nonzero(aspect_valid) > 0:
             sin_mean = float(np.mean(np.sin(aspect_rad[aspect_valid])))
             cos_mean = float(np.mean(np.cos(aspect_rad[aspect_valid])))
@@ -235,6 +262,15 @@ def analyze_dem_raster_dataset(
         "slopeDegrees": slope_stats,
         "meanAspectDegrees": mean_aspect,
         "recommendedProjectedCrs": determine_local_utm_crs(polygon.centroid.x, polygon.centroid.y)[0],
+        "diagnostics": {
+            "rasterDimensions": {"width": int(dataset.width), "height": int(dataset.height)},
+            "bandCount": int(dataset.count),
+            "totalPixels": total_pixels,
+            "validElevationPixels": elev_stats["validPixelCount"],
+            "validSlopePixels": slope_stats["validPixelCount"],
+            "elevationStatus": elev_stats["status"],
+            "slopeStatus": slope_stats["status"],
+        },
     }
 
 

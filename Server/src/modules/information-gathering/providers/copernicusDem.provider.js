@@ -149,8 +149,14 @@ export class CopernicusDemProvider {
                 ],
               },
               output: {
-                resx: resolutionMeters,
-                resy: resolutionMeters,
+                resx: Number(
+                  (
+                    resolutionMeters /
+                    (111320 *
+                      Math.max(Math.cos((((bbox[1] + bbox[3]) / 2) * Math.PI) / 180), 0.1))
+                  ).toFixed(8)
+                ),
+                resy: Number((resolutionMeters / 110574).toFixed(8)),
                 responses: [{ identifier: 'default', format: { type: 'image/tiff' } }],
               },
               evalscript: DEM_EVALSCRIPT,

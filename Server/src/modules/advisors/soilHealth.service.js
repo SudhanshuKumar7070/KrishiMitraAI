@@ -269,6 +269,7 @@ function validateFindingsAgainstSnapshot(interpretation, snapshot) {
       ...(snapshot._id ? [String(snapshot._id)] : []),
     ]);
 
+    const validKeys = [];
     for (const key of finding.evidenceKeys) {
       if (
         key === 'dataQuality' ||
@@ -276,6 +277,7 @@ function validateFindingsAgainstSnapshot(interpretation, snapshot) {
         key === 'snapshot_limitations' ||
         validIds.has(String(key))
       ) {
+        validKeys.push(key);
         continue;
       }
       const resolved =
@@ -283,14 +285,28 @@ function validateFindingsAgainstSnapshot(interpretation, snapshot) {
         resolveSnapshotPath(snapshot, `soilMetrics.${key}`) ??
         resolveSnapshotPath(snapshot, `vegetationMetrics.${key}`) ??
         resolveSnapshotPath(snapshot, `terrainMetrics.${key}`);
-      if (!resolved || typeof resolved !== 'object' || resolved.value === null || resolved.value === undefined) {
+      if (!resolved || typeof resolved !== 'object') {
         throw new ApiError(
           502,
           `Advisor finding references missing or unavailable snapshot evidence: ${key}`,
           'INVALID_ADVISOR_EVIDENCE_REFERENCE'
         );
       }
+      if (resolved.value === null || resolved.value === undefined) {
+        // Defer throwing: if another valid key supports this finding, strip the null-valued metric
+        continue;
+      }
+      validKeys.push(key);
     }
+
+    if (validKeys.length === 0) {
+      throw new ApiError(
+        502,
+        `Advisor finding references missing or unavailable snapshot evidence: ${finding.evidenceKeys.join(', ')}`,
+        'INVALID_ADVISOR_EVIDENCE_REFERENCE'
+      );
+    }
+    finding.evidenceKeys = validKeys;
   }
 }
 

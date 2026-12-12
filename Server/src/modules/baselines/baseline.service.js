@@ -5,6 +5,9 @@ import { verifyFarmOwnership } from '../farms/farm.service.js';
 import { InformationGatheringRun } from '../information-gathering/informationGatheringRun.model.js';
 import { runInformationGathering } from '../information-gathering/informationGathering.service.js';
 import { generateIntelligenceSnapshot } from '../intelligence/intelligence.service.js';
+import { enqueueInformationGatheringJob } from '../../queues/queueRegistry.js';
+import { checkRedisReadiness } from '../../config/redis.js';
+import env from '../../config/env.js';
 import ApiError from '../../utils/ApiError.js';
 
 function mapProviderOutcomeToStatus(outcome, label, capability) {
@@ -150,6 +153,62 @@ export async function createBaselineJob({ farmId, userId, boundaryId }) {
   }
 
   const requestId = `baseline-${crypto.randomUUID()}`;
+  const redisReady = await checkRedisReadiness();
+
+  if (redisReady?.status === 'up') {
+    const payloadHash = crypto
+      .createHash('sha256')
+      .update(
+        JSON.stringify({
+          farmId: String(farm._id),
+          boundaryId: String(boundary._id),
+          boundaryVersion: boundary.version,
+        })
+      )
+      .digest('hex');
+
+    const runDoc = await InformationGatheringRun.create({
+      farmId: farm._id,
+      boundaryId: boundary._id,
+      boundaryVersion: boundary.version,
+      requestId,
+      idempotencyKey: requestId,
+      payloadHash,
+      triggeredBy: String(userId),
+      status: 'PENDING',
+      attempts: 0,
+    });
+
+    try {
+      await enqueueInformationGatheringJob({
+        farmId: String(farm._id),
+        boundaryId: String(boundary._id),
+        boundaryVersion: boundary.version,
+        triggeredBy: String(userId),
+        requestId,
+      });
+    } catch (err) {
+      await InformationGatheringRun.findByIdAndUpdate(runDoc._id, {
+        $set: {
+          status: 'FAILED',
+          errorMessage: `Queue enqueue failed: ${err.message}`,
+          completedAt: new Date(),
+        },
+      }).catch(() => {});
+      throw new ApiError(503, 'Failed to enqueue baseline collection job', 'QUEUE_UNAVAILABLE');
+    }
+
+    return mapGatheringRunToBaselineView(runDoc.toObject(), boundary);
+  }
+
+  if (env.nodeEnv !== 'test') {
+    throw new ApiError(
+      503,
+      'Baseline processing queue is unavailable: Redis is not ready',
+      'QUEUE_UNAVAILABLE'
+    );
+  }
+
   let runDoc = null;
 
   try {
@@ -192,19 +251,19 @@ export async function listBaselines(farmId, userId) {
 }
 
 export async function getBaselineJob(farmId, jobId, userId) {
-  await verifyFarmOwnership(farmId, userId);
-
-  const runDoc = await InformationGatheringRun.findOne({ _id: jobId, farmId })
-    .populate('boundaryId', 'version areaSqMeters perimeterMeters status')
-    .lean();
+  const [, runDoc, baseline] = await Promise.all([
+    verifyFarmOwnership(farmId, userId),
+    InformationGatheringRun.findOne({ _id: jobId, farmId })
+      .populate('boundaryId', 'version areaSqMeters perimeterMeters status')
+      .lean(),
+    FarmBaseline.findOne({ _id: jobId, farmId })
+      .populate('boundaryId', 'version areaSqMeters perimeterMeters status')
+      .lean(),
+  ]);
 
   if (runDoc) {
     return mapGatheringRunToBaselineView(runDoc, runDoc.boundaryId);
   }
-
-  const baseline = await FarmBaseline.findOne({ _id: jobId, farmId })
-    .populate('boundaryId', 'version areaSqMeters perimeterMeters status')
-    .lean();
 
   if (!baseline) {
     throw new ApiError(404, 'Baseline job not found for this farm', 'BASELINE_JOB_NOT_FOUND');
