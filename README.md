@@ -1,80 +1,118 @@
-# Krishimitra AI — Model 1: Farm Baseline
+# Krishimitra AI
 
-An AI-powered agricultural and permaculture intelligence platform starting with **Model 1: Farm Baseline** — enabling farmers to register geographical analysis areas, manually digitize farm boundaries on satellite imagery, track immutable boundary versions, and prepare environmental baseline collection.
+An **Agentic Permaculture & Farm Intelligence Platform** that helps farmers map their land boundaries on satellite imagery, gather multi-source environmental data, generate versioned Shared Farm Intelligence snapshots, and receive evidence-grounded recommendations from four specialized AI advisors.
+
+---
 
 ## Architecture Overview
 
 ```text
 krishimitra-ai/
-├── client/                     # Next.js (App Router, TypeScript, Tailwind, Leaflet, Geoman, Turf.js)
-├── server/                     # Node.js / Express modular monolith + MongoDB / Mongoose
+├── client/                     # Next.js 14 (App Router, TypeScript, Tailwind CSS, shadcn/ui, Leaflet)
+├── server/                     # Node.js 20 / Express API, BullMQ workers, MongoDB, Multi-Provider LLM Gateway
+├── geospatial-service/         # Python FastAPI service (Rasterio, GeoPandas, Shapely, NumPy, S3/MinIO)
 ├── package.json                # Root scripts (concurrently)
 └── README.md
 ```
 
-### Backend Layered Architecture
+### Core Capabilities
 
-```text
-Route → Controller → Service → Mongoose Model → MongoDB
-```
+1. **Farm Mapping & Immutable Boundaries**
+   - Guided 3-step farm creation (**Farm Information → Map Your Farm → Review & Confirm**).
+   - GPS positioning triggered explicitly on **Start Mapping** (with **Retry Location**, **Continue Manually**, and **Nominatim** village/town/district search).
+   - Manual GeoJSON Polygon digitization (`[longitude, latitude]` WGS84), Turf.js live area/perimeter preview, and transactional boundary versioning (`draft` → `confirmed`, marking prior versions `superseded`).
 
-- **Collections**: `farms`, `farm_boundaries` (with `2dsphere` index), `provider_polygon_mappings`, `farm_observations`, `farm_baselines`.
-- **Immutable Boundary Lifecycle**: Edits create a new `draft` boundary while keeping the current `confirmed` boundary intact. Explicit confirmation runs inside a MongoDB transaction to mark the prior confirmed boundary `superseded`, mark the new one `confirmed`, and update `farms.currentBoundaryId`.
-- **Geospatial Validation**: Server-side GeoJSON Polygon validation (closed ring, coordinate bounds, no self-intersection via `@turf/kinks`, non-zero area, vertex/area limits) and authoritative area/perimeter calculation.
-- **Farm Resolution**: `POST /api/farms/resolve-location` uses MongoDB `$geoIntersects` scoped to the authenticated user's confirmed farm boundaries.
+2. **Asynchronous Information Gathering & Raster Storage**
+   - **Redis + BullMQ** background queues (`information-gathering`, `intelligence-processing`) executed by `server/src/worker.js`.
+   - External provider integrations:
+     - **Sentinel-2** (Copernicus Data Space OAuth + STAC + Process API)
+     - **AgroMonitoring** (modelled soil moisture & surface/10cm temperature)
+     - **Copernicus DEM** (`COPERNICUS_30` / `COPERNICUS_90` elevation)
+   - Raster GeoTIFFs are streamed to **MinIO / S3-compatible object storage**; MongoDB stores metadata and checksums (`RasterArtifact`), never raw binaries.
+
+3. **Python Geospatial Service & Shared Farm Intelligence**
+   - FastAPI service (`geospatial-service/`) computes zonal statistics inside confirmed farm polygons:
+     - **Vegetation**: `NDVI`, `SAVI`, `BSI`, `NDMI` (with NoData/coverage checks)
+     - **Terrain**: `Elevation` and buffered **Slope** + `Aspect`
+   - Produces immutable, versioned `FarmIntelligenceSnapshot` records with explicit `measured`, `provider_observation`, `derived`, and `modelled` data-type provenance.
+
+4. **Four Specialized Permaculture Advisors**
+   - **Soil Health Advisor**: Interprets Farm Intelligence indicators without fabricating lab NPK, pH, or organic carbon.
+   - **Companion Planting Advisor**: Evaluates primary crop + curated KB (`companionPlanting.kb.json`) + farm context.
+   - **Crop Rotation Advisor**: Evaluates farmer-reported `FarmCropCycle` history (`active` / `harvested` vs `planned`), season, and `cropRotation.kb.json`.
+   - **Soil Restoration Advisor**: Recommends practices from `soilRestoration.kb.json` grounded in Farm Intelligence and Soil Health.
+   - Powered by a **Multi-Provider LLM Gateway** (OpenRouter primary + direct Google Gemini fallback) with Zod schema validation, domain guardrails, dependency-hash caching, and farmer-friendly presentation (**English / हिन्दी** UI toggle).
+
+---
 
 ## Prerequisites
 
 - **Node.js** `>= 20.x`
-- **MongoDB** `>= 6.0` (Replica Set required for MongoDB transactions in development/production)
+- **Python** `>= 3.11` (with `geospatial-service/.venv`)
+- **MongoDB** `>= 6.0` (Replica Set for transactions)
+- **Redis** `>= 7.0` (on port `6379`)
+- **MinIO** (or S3-compatible object storage on port `9000`)
+
+---
 
 ## Environment Setup
 
-1. **Backend**:
+1. **Backend (`server/.env`)**:
    ```bash
    cp server/.env.example server/.env
    ```
-   Configure `MONGODB_URI`, `PORT` (default `5000`), and `CLIENT_URL` (default `http://localhost:3000`).
+   Configure `MONGODB_URI`, `REDIS_URL` / `REDIS_HOST`, `GEOSPATIAL_SERVICE_URL` (`http://127.0.0.1:8000`), `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`, and `AGROMONITORING_API_KEY`.
 
-2. **Frontend**:
+2. **Geospatial Service (`geospatial-service/.env`)**:
+   ```bash
+   cp geospatial-service/.env.example geospatial-service/.env
+   ```
+   Configure S3/MinIO endpoint, bucket, and credentials.
+
+3. **Frontend (`client/.env.local`)**:
    ```bash
    cp client/.env.example client/.env.local
    ```
-   Configure `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api`) and `NEXT_PUBLIC_MAP_TILE_URL` (configurable satellite imagery provider whose terms permit boundary digitization and storage).
+   Configure `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api`).
+
+---
 
 ## Installation & Running
 
-Install all dependencies from the root:
+Install Node dependencies:
 
 ```bash
 npm run install:all
 ```
 
-Run both frontend and backend concurrently:
+Run all services in development:
 
 ```bash
-npm run dev
-```
-
-Or run them independently:
-
-```bash
-# Backend (http://localhost:5000)
+# 1. API Server (http://localhost:5000)
 npm run dev:server
 
-# Frontend (http://localhost:3000)
+# 2. BullMQ Background Worker
+npm --prefix server run worker
+
+# 3. Python Geospatial Service (http://127.0.0.1:8000)
+./geospatial-service/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir geospatial-service --host 127.0.0.1 --port 8000
+
+# 4. Frontend (http://localhost:3000)
 npm run dev:client
 ```
 
+---
+
 ## Running Tests
 
-Run the backend integration test suite (uses `mongodb-memory-server` replica set):
-
 ```bash
+# Backend Jest suite (uses mongodb-memory-server replica set)
 npm run test:server
+
+# Python geospatial pytest suite
+./geospatial-service/.venv/Scripts/python.exe -m pytest geospatial-service/tests
+
+# Frontend TypeScript & ESLint checks
+npx --prefix client tsc -p client/tsconfig.json --noEmit
+npm --prefix client run lint
 ```
-
-## Remaining Provider Integration Work
-
-In Model 1, baseline job endpoints (`POST /api/farms/:farmId/baseline-jobs`, `GET /api/farms/:farmId/baselines`, `GET /api/farms/:farmId/baseline-jobs/:jobId`) provide clean contracts and an explicit integration point in `server/src/modules/baselines/baseline.service.js`. External providers (**Sentinel-2**, **AgroMonitoring**, **Copernicus DEM**) are currently marked `unavailable` until provider credentials and ingestion workers are configured.
-
