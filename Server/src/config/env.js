@@ -103,6 +103,14 @@ const env = {
     },
     internalSecret: process.env.INTERNAL_LLM_SECRET || 'krishimitra-internal-llm-dev',
   },
+  auth: {
+    jwtAccessSecret:
+      process.env.JWT_ACCESS_SECRET || 'krishimitra-dev-access-secret-change-me',
+    jwtRefreshSecret:
+      process.env.JWT_REFRESH_SECRET || 'krishimitra-dev-refresh-secret-change-me',
+    accessTokenExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
+    refreshTokenExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+  },
 };
 
 export default env;

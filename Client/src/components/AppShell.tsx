@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
+  LogOut,
   MapPin,
   PlusCircle,
   Sprout,
@@ -12,6 +13,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
+import { getAuthSession, type AuthUser } from '@/lib/authStorage';
+import { authService } from '@/services/auth.service';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -29,8 +32,26 @@ const NAV_ITEMS = [
 
 export function AppShell({ children, fullBleed = false }: AppShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    const session = getAuthSession();
+    if (!session) {
+      router.replace('/login');
+      return;
+    }
+    setUser(session.user);
+    setAuthReady(true);
+  }, [router]);
+
+  const handleLogout = async () => {
+    await authService.logout();
+    router.replace('/login');
+  };
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -117,18 +138,53 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
         </nav>
       </div>
 
-      {!isCollapsed && (
-        <div className="border-t border-border-warm p-4">
-          <div className="rounded-xl border border-border-warm bg-surface-canvas px-3.5 py-2.5">
-            <p className="text-xs font-semibold text-ink-primary">Farmer Workspace</p>
-            <p className="mt-0.5 text-[11px] text-ink-muted">
-              Satellite, Soil & AI Advisors
-            </p>
+      <div className="border-t border-border-warm p-3">
+        {!isCollapsed ? (
+          <div className="rounded-xl border border-border-warm bg-surface-canvas p-3 space-y-2.5">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-ink-primary">
+                {user?.name || 'Farmer'}
+              </p>
+              {user?.phone && (
+                <p className="truncate text-[11px] text-ink-muted">{user.phone}</p>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              className="w-full justify-start bg-white text-xs"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Log out</span>
+            </Button>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={handleLogout}
+              title="Log out"
+              aria-label="Log out"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface-canvas text-sm text-ink-secondary">
+        Checking session...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-surface-canvas">

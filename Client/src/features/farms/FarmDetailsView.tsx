@@ -12,6 +12,8 @@ import {
   Loader2,
   MapPin,
   Play,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import { farmsService } from '@/services/farms.service';
 import { baselinesService } from '@/services/baselines.service';
@@ -33,6 +35,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { FarmAdvisorsPanel } from '@/features/farms/FarmAdvisorsPanel';
+import { FarmAdvisorChat } from '@/features/farms/FarmAdvisorChat';
 import type { FarmDetails } from '@/types/farm';
 
 const ReadOnlyBoundaryMap = dynamic(
@@ -67,6 +70,7 @@ export function FarmDetailsView({ farmId }: FarmDetailsViewProps) {
   const [startingBaseline, setStartingBaseline] = useState(false);
   const [baselineError, setBaselineError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<FarmDetailsTab>('overview');
+  const [advisorChatOpen, setAdvisorChatOpen] = useState(false);
 
   const loadFarm = async () => {
     try {
@@ -162,6 +166,21 @@ export function FarmDetailsView({ farmId }: FarmDetailsViewProps) {
                 <Play className="h-4 w-4" />
               )}
               <span>{startingBaseline ? 'Starting...' : 'Run Baseline'}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={advisorChatOpen ? 'secondary' : 'default'}
+              onClick={() => setAdvisorChatOpen((prev) => !prev)}
+              aria-expanded={advisorChatOpen}
+              className="rounded-xl gap-1.5 transition-all duration-200"
+            >
+              {advisorChatOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              <span>{advisorChatOpen ? 'Close AI' : 'Farm AI'}</span>
             </Button>
           </>
         }
@@ -444,6 +463,13 @@ export function FarmDetailsView({ farmId }: FarmDetailsViewProps) {
           </CardContent>
         </Card>
       )}
+
+      <FarmAdvisorChat
+        farmId={farmId}
+        open={advisorChatOpen}
+        onOpenChange={setAdvisorChatOpen}
+        hideTrigger
+      />
     </div>
   );
 }

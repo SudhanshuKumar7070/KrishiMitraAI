@@ -75,6 +75,7 @@ function buildSingleProviderConfig(providerName, advisorType) {
       companion_planting: env.llm.models.companion_planting || env.llm.defaultModel,
       crop_rotation: env.llm.models.crop_rotation || env.llm.defaultModel,
       soil_restoration: env.llm.models.soil_restoration || env.llm.defaultModel,
+      general_farm_advisor: env.llm.models.general_farm_advisor || env.llm.defaultModel,
     };
     const model = modelMap[advisorType];
     if (!model) {
@@ -102,6 +103,7 @@ function buildSingleProviderConfig(providerName, advisorType) {
       companion_planting: gModels.companion_planting || defaultModel,
       crop_rotation: gModels.crop_rotation || defaultModel,
       soil_restoration: gModels.soil_restoration || defaultModel,
+      general_farm_advisor: gModels.general_farm_advisor || defaultModel,
     };
     const model = modelMap[advisorType];
     if (!model) {

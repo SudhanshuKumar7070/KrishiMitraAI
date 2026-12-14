@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { authenticate } from '../middlewares/auth.middleware.js';
 import { checkRedisReadiness } from '../config/redis.js';
 import farmRoutes from '../modules/farms/farm.routes.js';
+import conversationRoutes from '../modules/conversations/conversation.routes.js';
 import boundaryRoutes from '../modules/boundaries/boundary.routes.js';
 import baselineRoutes from '../modules/baselines/baseline.routes.js';
 import informationGatheringRoutes from '../modules/information-gathering/informationGathering.routes.js';
@@ -13,6 +14,7 @@ import companionPlantingRoutes from '../modules/advisors/companionPlanting.route
 import cropRotationRoutes from '../modules/advisors/cropRotation.routes.js';
 import soilRestorationRoutes from '../modules/advisors/soilRestoration.routes.js';
 import advisorCatalogRoutes from '../modules/advisors/advisorCatalog.routes.js';
+import authRoutes from '../modules/auth/auth.routes.js';
 
 const router = express.Router();
 
@@ -58,8 +60,10 @@ router.get('/health/ready', async (_req, res) => {
   });
 });
 
+router.use('/auth', authRoutes);
 router.use('/advisors', authenticate, advisorCatalogRoutes);
 router.use('/farms', authenticate, farmRoutes);
+router.use('/farms/:farmId/conversations', authenticate, conversationRoutes);
 router.use('/farms/:farmId/boundaries', authenticate, boundaryRoutes);
 router.use('/farms/:farmId', authenticate, baselineRoutes);
 router.use('/farms/:farmId', authenticate, informationGatheringRoutes);
